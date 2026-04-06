@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<!--
+  ╔══════════════════════════════════════════════════════════════╗
+  ║  WEDDING INVITATION — TEMPLATE 3: "FUN & INTERACTIVE"       ║
+  ║  Flow: Hero → Vibe Selector → Quiz → Story → RSVP           ║
+  ║        → Venue → Timeline → Blessings                        ║
+  ║  Concept: Highly engaging, playful, Gen-Z friendly           ║
+  ╚══════════════════════════════════════════════════════════════╝
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wedding Invitation | Aisha & Rahul — Interactive</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Montserrat:wght@300;400;700&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <style>
+    /* ── Design Tokens ─────────────────────────────── */
+    :root {
+      --haldi:        #FFD700;
+      --mehendi:      #2E7D32;
+      --royal-pink:   #E91E63;
+      --marigold:     #FF8F00;
+      --gold-light:   #FFF9C4;
+      --palace-white: #FFFBF2;
+      --shadow-sm:  0 2px 12px rgba(0,0,0,0.06);
+      --shadow-md:  0 8px 24px rgba(0,0,0,0.08);
+      --shadow-lg:  0 16px 40px rgba(0,0,0,0.10);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      background-color: var(--palace-white);
+      color: #2D2D2D;
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+      margin: 0; padding: 0;
+    }
+    .font-marcellus { font-family: 'Marcellus', serif; }
+    .font-cursive   { font-family: 'Great Vibes', cursive; }
+    .font-playfair  { font-family: 'Playfair Display', serif; }
+
+    /* ── Layout Shell ──────────────────────────────── */
+    section {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 3.5rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    @media (min-width: 768px) {
+      body {
+        background: #e5e7eb;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+      .main-container {
+        width: 414px;
+        height: 90vh;
+        overflow-y: auto;
+        overflow-x: hidden;
+        background: var(--palace-white);
+        box-shadow: var(--shadow-lg);
+        border-radius: 20px;
+        position: relative;
+        scroll-snap-type: y mandatory;
+        will-change: scroll-position;
+      }
+      section {
+        scroll-snap-align: start;
+        min-height: 90vh;
+      }
+    }
+
+    /* ── Shared UI ─────────────────────────────────── */
+    .glass-blur {
+      background: rgba(255,255,255,0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .pink-gold-gradient {
+      background: linear-gradient(135deg, #E91E63 0%, #FF8F00 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .btn-festive {
+      background: linear-gradient(135deg, #FF8F00, #E91E63);
+      color: white;
+      padding: 0.95rem 2rem;
+      border-radius: 50px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      box-shadow: 0 6px 18px rgba(233,30,99,0.25);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      display: inline-block;
+      text-align: center;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-festive:active { transform: scale(0.93); box-shadow: 0 2px 8px rgba(233,30,99,0.2); }
+
+    /* ── Animations ────────────────────────────────── */
+    .reveal { opacity:0;transform:translateY(22px);transition:opacity 0.7s ease,transform 0.7s cubic-bezier(0.22,1,0.36,1); }
+    .reveal.active { opacity:1;transform:translateY(0); }
+    .floating { animation:floating 4s ease-in-out infinite; }
+    @keyframes floating { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+    .pulse-ring { animation: pulse-ring 2s ease-out infinite; }
+    @keyframes pulse-ring {
+      0%{box-shadow:0 0 0 0 rgba(233,30,99,0.3)}
+      70%{box-shadow:0 0 0 16px rgba(233,30,99,0)}
+      100%{box-shadow:0 0 0 0 rgba(233,30,99,0)}
+    }
+
+    #canvas-petals { position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:10;will-change:transform; }
+    .confetti-piece { position:fixed;pointer-events:none;z-index:9000;will-change:transform,opacity;transform:translateZ(0); }
+    .heart { position:absolute;pointer-events:none;z-index:50;animation:float-heart 2s ease-out forwards; }
+    @keyframes float-heart { 0%{transform:translateY(0) scale(0) rotate(0deg);opacity:1} 100%{transform:translateY(-150px) scale(1.5) rotate(20deg);opacity:0} }
+
+    /* ── TEMPLATE 3: Playful Vibe Cards ─────────────── */
+    .vibe-card-t3 {
+      border: 2px solid transparent;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      position: relative;
+      overflow: hidden;
+    }
+    .vibe-card-t3::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,143,0,0.08), rgba(233,30,99,0.05));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .vibe-card-t3:active { transform: scale(0.94) rotate(-1deg); }
+    .vibe-card-t3.selected {
+      border-color: #FF8F00;
+      transform: scale(1.04);
+      box-shadow: 0 8px 24px rgba(255,143,0,0.2);
+    }
+    .vibe-card-t3.selected::before { opacity: 1; }
+
+    /* ── TEMPLATE 3: Faster Quiz with Progress bar ─── */
+    .quiz-progress-bar {
+      height: 3px;
+      background: rgba(255,143,0,0.15);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .quiz-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #FF8F00, #E91E63);
+      border-radius: 10px;
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .quiz-answer-btn {
+      width: 100%;
+      padding: 0.85rem 1.25rem;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255,143,0,0.15);
+      background: white;
+      font-size: 0.85rem;
+      color: #444;
+      text-align: left;
+      transition: all 0.15s cubic-bezier(0.34,1.56,0.64,1);
+      cursor: pointer;
+      font-family: 'Montserrat', sans-serif;
+    }
+    .quiz-answer-btn:active { transform: scale(0.95); background: rgba(255,143,0,0.06); border-color: #FF8F00; }
+    .quiz-answer-btn.correct { background: rgba(46,125,50,0.08); border-color: #2E7D32; color: #2E7D32; }
+    .quiz-answer-btn.wrong { background: rgba(233,30,99,0.06); border-color: #E91E63; color: #E91E63; }
+
+    /* ── TEMPLATE 3: Floating emoji burst on tap ───── */
+    @keyframes emoji-burst {
+      0% { transform: scale(0) translateY(0); opacity: 1; }
+      60% { transform: scale(1.4) translateY(-30px); opacity: 1; }
+      100% { transform: scale(1) translateY(-70px); opacity: 0; }
+    }
+    .emoji-burst {
+      position: fixed;
+      font-size: 1.5rem;
+      pointer-events: none;
+      z-index: 9999;
+      animation: emoji-burst 0.8s ease-out forwards;
+    }
+
+    /* ── TEMPLATE 3: Playful story cards ────────────── */
+    .story-card-t3 {
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .story-card-t3:active { transform: scale(0.97) rotate(0.5deg); }
+
+    /* ── RSVP big buttons ────────────────────────────── */
+    .rsvp-big-btn {
+      border-radius: 20px;
+      padding: 1.25rem;
+      border: 2px solid transparent;
+      transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      cursor: pointer;
+      text-align: center;
+      font-family: 'Marcellus', serif;
+    }
+    .rsvp-big-btn:active { transform: scale(0.92); }
+
+    /* ── Timeline (compact, minimal) ────────────────── */
+    .timeline-dot { width:12px;height:12px;background:linear-gradient(135deg,#FF8F00,#E91E63);border-radius:50%;position:relative;z-index:2; }
+    .timeline-line { position:absolute;left:5px;top:0;bottom:0;width:2px;background:rgba(255,143,0,0.15);z-index:1; }
+
+    /* ── Swipe hint animation ────────────────────────── */
+    @keyframes swipe-hint {
+      0%,100%{transform:translateX(0);opacity:0.5}
+      50%{transform:translateX(6px);opacity:1}
+    }
+    .swipe-hint { animation: swipe-hint 1.8s ease-in-out infinite; }
+
+    /* ── Intro ───────────────────────────────────────── */
+    #intro-overlay {
+      position:fixed;inset:0;z-index:500;
+      background: var(--palace-white);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      transition:opacity 0.6s ease;
+    }
+    #intro-overlay.hidden { opacity:0;visibility:hidden;pointer-events:none; }
+
+    /* ── Score bounce ────────────────────────────────── */
+    @keyframes score-bounce {
+      0%,100%{transform:scale(1)}
+      50%{transform:scale(1.3)}
+    }
+    .score-bounce { animation: score-bounce 0.4s ease; }
+
+    /* Tap ripple effect */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,143,0,0.3);
+      transform: scale(0);
+      animation: ripple-anim 0.6s linear;
+      pointer-events: none;
+    }
+    @keyframes ripple-anim {
+      to { transform: scale(4); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas-petals"></canvas>
+
+  <!-- ── Intro ─────────────────────────────────────── -->
+  <div id="intro-overlay">
+    <div class="text-center p-8">
+      <div class="floating text-5xl mb-6">🎉</div>
+      <p class="font-marcellus tracking-[0.4em] text-orange-300 text-[10px] uppercase mb-4">It's Happening!</p>
+      <h2 class="font-playfair text-6xl italic pink-gold-gradient mb-1">Aisha</h2>
+      <p class="font-cursive text-4xl text-orange-400 my-1">&</p>
+      <h2 class="font-playfair text-6xl italic pink-gold-gradient mb-8">Rahul</h2>
+      <p class="font-marcellus text-xs tracking-widest text-gray-400 mb-10">ARE GETTING MARRIED ✨</p>
+      <button onclick="enterExperience()" class="btn-festive pulse-ring px-14 py-5">Let's Go! 🎊</button>
+    </div>
+  </div>
+
+  <!-- ── Easter Egg ──────────────────────────────────── -->
+  <div id="egg-overlay" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[1000] hidden flex items-center justify-center p-6" onclick="closeEgg()">
+    <div class="glass-blur rounded-3xl p-8 shadow-2xl border border-orange-100 max-w-xs text-center">
+      <div class="text-5xl mb-4">💖</div>
+      <p class="font-playfair italic text-2xl pink-gold-gradient mb-3">A Secret for You!</p>
+      <p class="font-marcellus text-sm text-gray-600 leading-relaxed">"True love stories never have endings."<br><br>Thank you for being such a special part of our lives!</p>
+      <p class="text-[10px] text-gray-400 mt-6 uppercase tracking-widest">Tap to Close</p>
+    </div>
+  </div>
+
+  <div class="main-container w-full" id="scroll-container">
+
+    <!-- ══ SECTION 1: HERO (Playful) ═════════════════ -->
+    <section id="hero" class="bg-gradient-to-b from-[#FFF9C4] via-[#FFF3E0] to-white">
+      <div class="relative z-10 text-center px-6 reveal active">
+        <!-- Floating emoji decorations -->
+        <div class="absolute top-8 left-8 text-3xl floating" style="animation-delay:0.3s">💛</div>
+        <div class="absolute top-12 right-10 text-2xl floating" style="animation-delay:0.8s">🌸</div>
+        <div class="absolute bottom-16 left-10 text-2xl floating" style="animation-delay:1.2s">✨</div>
+        <div class="absolute bottom-12 right-8 text-3xl floating" style="animation-delay:0.5s">💕</div>
+
+        <div class="glass-blur inline-block px-4 py-2 rounded-full border border-orange-100 mb-6 shadow-sm">
+          <p class="font-marcellus text-[10px] text-orange-500 uppercase tracking-widest">🎊 Save the Date</p>
+        </div>
+        <h1 class="font-playfair text-7xl italic pink-gold-gradient leading-tight">Aisha</h1>
+        <p class="font-cursive text-5xl my-2 text-orange-400">&</p>
+        <h1 class="font-playfair text-7xl italic pink-gold-gradient leading-tight mb-6">Rahul</h1>
+        <div class="flex items-center justify-center gap-3 mb-8">
+          <div class="h-px w-12 bg-gradient-to-r from-transparent to-orange-300"></div>
+          <p class="font-marcellus text-sm text-gray-500 tracking-widest">NOV 24, 2024</p>
+          <div class="h-px w-12 bg-gradient-to-l from-transparent to-orange-300"></div>
+        </div>
+        <p class="text-gray-400 text-[11px] font-marcellus tracking-widest swipe-hint">Swipe up to interact ↑</p>
+      </div>
+    </section>
+
+    <!-- ══ SECTION 2: VIBE SELECTOR (First Interaction) ══ -->
+    <section id="vibe-section" class="bg-white">
+      <div class="reveal text-center w-full px-6">
+        <span class="text-4xl block mb-4">🎯</span>
+        <p class="font-marcellus text-[10px] text-orange-400 uppercase tracking-[0.4em] mb-2">First things first!</p>
+        <h2 class="font-playfair text-3xl italic text-gray-800 mb-2">Who are you<br>at this wedding?</h2>
+        <p class="text-gray-400 text-xs font-marcellus tracking-wide mb-8">Tap your vibe to unlock your experience</p>
+
+        <div class="grid grid-cols-1 gap-3 max-w-xs mx-auto">
+          <div class="vibe-card-t3 bg-[#FFFDE7] p-5 flex items-center gap-4" onclick="selectVibe('haldi', this)">
+            <span class="text-4xl">🌼</span>
+            <div class="text-left">
+              <p class="font-marcellus text-sm font-bold text-gray-700">The Haldi Enthusiast</p>
+              <p class="text-[10px] text-gray-400 mt-0.5">First on the dance floor, last to leave</p>
+            </div>
+            <div class="ml-auto">
+              <div class="w-6 h-6 rounded-full border-2 border-orange-200 flex items-center justify-center vibe-check">
+                <span class="text-[10px] hidden">✓</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="vibe-card-t3 bg-[#FCE4EC] p-5 flex items-center gap-4" onclick="selectVibe('dance', this)">
+            <span class="text-4xl">💃</span>
+            <div class="text-left">
+              <p class="font-marcellus text-sm font-bold text-gray-700">The Dance Machine</p>
+              <p class="text-[10px] text-gray-400 mt-0.5">You know all the moves, no doubt</p>
+            </div>
+            <div class="ml-auto">
+              <div class="w-6 h-6 rounded-full border-2 border-pink-200 flex items-center justify-center vibe-check">
+                <span class="text-[10px] hidden">✓</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="vibe-card-t3 bg-[#FFF3E0] p-5 flex items-center gap-4" onclick="selectVibe('emotional', this)">
+            <span class="text-4xl">😭</span>
+            <div class="text-left">
+              <p class="font-marcellus text-sm font-bold text-gray-700">The Emotional One</p>
+              <p class="text-[10px] text-gray-400 mt-0.5">Crying at "I do" since always</p>
+            </div>
+            <div class="ml-auto">
+              <div class="w-6 h-6 rounded-full border-2 border-orange-200 flex items-center justify-center vibe-check">
+                <span class="text-[10px] hidden">✓</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Animated feedback toast -->
+        <div id="vibe-toast" class="mt-6 glass-blur border border-orange-100 rounded-2xl px-5 py-3 inline-flex items-center gap-3 opacity-0 transition-all duration-300 max-w-xs">
+          <span id="vibe-toast-emoji" class="text-xl">🌼</span>
+          <p id="vibe-toast-text" class="font-marcellus text-xs text-gray-600 text-left"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ SECTION 3: QUIZ (Main Focus) ══════════════ -->
+    <section id="quiz-section" class="bg-[#FFFBF2]">
+      <div class="reveal text-center w-full px-6 max-w-md">
+        <span class="text-4xl block mb-3">🧠</span>
+        <p class="font-marcellus text-[10px] text-orange-400 uppercase tracking-[0.4em] mb-2">Quick Fire Round</p>
+        <h2 class="font-playfair text-3xl italic text-gray-800 mb-6">Test Your<br>Love IQ!</h2>
+
+        <!-- Score display -->
+        <div class="flex items-center justify-between mb-4 px-2">
+          <p class="font-marcellus text-[10px] text-gray-400 uppercase tracking-widest">Progress</p>
+          <div class="flex items-center gap-2">
+            <span class="font-marcellus text-xs text-orange-500 font-bold" id="q-counter">1 / 5</span>
+            <span class="text-[10px] text-gray-400">·</span>
+            <span class="font-marcellus text-xs text-gray-500">Score: <span id="score-live" class="text-orange-500 font-bold">0</span></span>
+          </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="quiz-progress-bar">
+          <div class="quiz-progress-fill" id="quiz-progress" style="width:0%"></div>
+        </div>
+
+        <!-- Quiz Card -->
+        <div id="quiz-container" class="glass-blur rounded-3xl p-7 border border-orange-100 shadow-sm min-h-[280px] flex flex-col justify-center">
+          <div id="quiz-content"></div>
+        </div>
+
+        <!-- Answer feedback flash -->
+        <div id="answer-flash" class="mt-4 h-8 font-marcellus text-sm opacity-0 transition-opacity duration-200"></div>
+      </div>
+    </section>
+
+    <!-- ══ SECTION 4: STORY (Short & Punchy) ══════════ -->
+    <section id="story" class="bg-white" style="padding:3rem 1.25rem;">
+      <div class="reveal text-center w-full">
+        <span class="text-4xl block mb-3">📸</span>
+        <p class="font-marcellus text-[10px] text-orange-400 uppercase tracking-[0.4em] mb-2">A Little About Us</p>
+        <h2 class="font-playfair text-3xl italic text-gray-800 mb-6">Our Story,<br>Briefly Told</h2>
+
+        <!-- 2-column photo grid — Gen-Z aesthetic -->
+        <div class="grid grid-cols-2 gap-3 mb-6">
+          <div class="story-card-t3 h-52" onclick="rippleEffect(event)">
+            <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=400" class="w-full h-full object-cover" alt="">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent flex items-end p-3">
+              <p class="font-cursive text-white text-lg">Met 💫</p>
+            </div>
+          </div>
+          <div class="story-card-t3 h-52" onclick="rippleEffect(event)">
+            <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=400" class="w-full h-full object-cover" alt="">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent flex items-end p-3">
+              <p class="font-cursive text-white text-lg">Fell 💛</p>
+            </div>
+          </div>
+          <div class="story-card-t3 h-36" onclick="rippleEffect(event)">
+            <img src="https://images.unsplash.com/photo-1522673607200-164883eecd0c?auto=format&fit=crop&w=400" class="w-full h-full object-cover" alt="">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent flex items-end p-3">
+              <p class="font-cursive text-white text-lg">Said Yes 💍</p>
+            </div>
+          </div>
+          <div class="story-card-t3 h-36" onclick="rippleEffect(event)">
+            <img src="https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=400" class="w-full h-full object-cover" alt="">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent flex items-end p-3">
+              <p class="font-cursive text-white text-lg">Forever ❤️</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-blur rounded-2xl p-4 border border-orange-50 mx-1">
+          <p class="text-gray-500 text-xs leading-relaxed italic">"Three years, a thousand memories, and one perfect question under the Jaipur stars."</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ SECTION 5: RSVP ════════════════════════════ -->
+    <section id="rsvp" class="bg-[#FFFBF2]">
+      <div class="reveal text-center w-full px-6">
+        <span class="text-4xl block mb-3">📬</span>
+        <p class="font-marcellus text-[10px] text-orange-400 uppercase tracking-[0.4em] mb-2">RSVP</p>
+        <h2 class="font-playfair text-3xl italic text-gray-800 mb-2">You coming<br>or what? 👀</h2>
+        <p class="text-gray-400 text-xs font-marcellus tracking-wide mb-8">Tap your answer — be honest!</p>
+
+        <div class="grid grid-cols-3 gap-3 max-w-xs mx-auto mb-4">
+          <div class="rsvp-big-btn bg-green-50 border-green-100" onclick="handleRSVP('yes'); rippleEffect(event)">
+            <div class="text-3xl mb-2">🎉</div>
+            <p class="font-marcellus text-xs text-green-700 font-bold">YASSS!</p>
+          </div>
+          <div class="rsvp-big-btn bg-orange-50 border-orange-100" onclick="handleRSVP('maybe'); rippleEffect(event)">
+            <div class="text-3xl mb-2">🤔</div>
+            <p class="font-marcellus text-xs text-orange-700 font-bold">Maybe</p>
+          </div>
+          <div class="rsvp-big-btn bg-pink-50 border-pink-100" onclick="handleRSVP('no'); rippleEffect(event)">
+            <div class="text-3xl mb-2">😢</div>
+            <p class="font-marcellus text-xs text-pink-700 font-bold">Can't :(</p>
+          </div>
+        </div>
+
+        <div id="rsvp-response" class="mt-6 h-12 font-marcellus text-sm text-gray-600 px-4"></div>
+      </div>
+    </section>
+
+    <!-- ══ SECTION 6: VENUE ═══════════════════════════ -->
+    <section id="venue" class="bg-white">
+      <div class="reveal w-full px-5">
+        <span class="text-4xl block text-center mb-3">📍</span>
+        <p class="font-marcellus text-[10px] text-center text-orange-400 uppercase tracking-[0.4em] mb-2">The Venue</p>
+        <h2 class="font-playfair text-center text-3xl italic mb-6 text-gray-800">Where the magic happens</h2>
+
+        <div class="story-card-t3 w-full mb-5" onclick="rippleEffect(event)">
+          <img src="https://images.unsplash.com/photo-1590050752117-23a9d7fc20c3?auto=format&fit=crop&w=800&q=80"
+               class="w-full h-60 object-cover" alt="Venue">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/65 to-transparent flex flex-col justify-end p-6">
+            <p class="font-playfair italic text-white text-xl mb-0.5">Umaid Bhawan Palace</p>
+            <p class="text-white/75 text-[10px] uppercase tracking-widest">Jodhpur, Rajasthan 🏰</p>
+          </div>
+        </div>
+
+        <div class="flex gap-3 mb-5">
+          <a href="https://maps.google.com/?q=Umaid+Bhawan+Palace+Jodhpur" target="_blank"
+             class="btn-festive flex-1 text-center py-4">Open Maps 📍</a>
+          <button onclick="addToCalendar()"
+             class="flex-1 py-4 rounded-full border-2 border-orange-200 bg-white font-marcellus text-xs text-orange-500 tracking-widest uppercase transition-all active:scale-95">
+            Add Date 📅
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ SECTION 7: TIMELINE (Compact) ═════════════ -->
+    <section id="timeline" class="bg-[#FFFBF2]">
+      <div class="reveal w-full px-6 max-w-sm">
+        <span class="text-4xl block text-center mb-3">📅</span>
+        <p class="font-marcellus text-[10px] text-center text-orange-400 uppercase tracking-[0.4em] mb-2">3 Days of Celebrations</p>
+        <h2 class="font-playfair text-center text-3xl italic mb-8 text-gray-800">The Schedule</h2>
+
+        <!-- Compact card timeline -->
+        <div class="space-y-3">
+          <div class="glass-blur rounded-2xl p-4 border border-orange-50 flex items-center gap-4" onclick="rippleEffect(event); burstEmoji(event,'🌼')">
+            <div class="w-12 h-12 rounded-2xl bg-yellow-50 flex items-center justify-center text-2xl flex-shrink-0">🌼</div>
+            <div>
+              <p class="font-marcellus text-[10px] text-orange-400 uppercase tracking-widest">Nov 22 · Morning</p>
+              <p class="font-playfair text-lg italic text-gray-800">Haldi Ceremony</p>
+            </div>
+          </div>
+          <div class="glass-blur rounded-2xl p-4 border border-pink-50 flex items-center gap-4" onclick="rippleEffect(event); burstEmoji(event,'💃')">
+            <div class="w-12 h-12 rounded-2xl bg-pink-50 flex items-center justify-center text-2xl flex-shrink-0">💃</div>
+            <div>
+              <p class="font-marcellus text-[10px] text-orange-400 uppercase tracking-widest">Nov 23 · Evening</p>
+              <p class="font-playfair text-lg italic text-gray-800">Sangeet Night</p>
+            </div>
+          </div>
+          <div class="glass-blur rounded-2xl p-4 border border-orange-50 flex items-center gap-4" onclick="rippleEffect(event); burstEmoji(event,'💍')">
+            <div class="w-12 h-12 rounded-2xl bg-orange-50 flex items-center justify-center text-2xl flex-shrink-0">💍</div>
+            <div>
+              <p class="font-marcellus text-[10px] text-orange-400 uppercase tracking-widest">Nov 24 · Evening</p>
+              <p class="font-playfair text-lg italic text-gray-800">The Grand Wedding</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6">
+          <button onclick="addToCalendar()" class="btn-festive w-full py-4">Save All Dates 📅</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ SECTION 8: BLESSINGS ═══════════════════════ -->
+    <section id="blessings" class="bg-white pb-20">
+      <div class="reveal text-center w-full px-6 max-w-sm">
+        <div class="floating text-4xl mb-4">💌</div>
+        <p class="font-marcellus text-[10px] text-orange-400 uppercase tracking-[0.4em] mb-2">Almost done!</p>
+        <h2 class="font-playfair text-3xl italic text-gray-800 mb-2">Drop us a<br>blessing? 🙏</h2>
+        <p class="text-gray-400 text-xs mb-8 leading-relaxed font-marcellus">We'll cherish every word, forever.</p>
+
+        <div class="relative mb-4">
+          <textarea id="blessing-input" placeholder="Type your wish for us... ✨" class="w-full h-32 bg-white border border-orange-100 rounded-3xl p-5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-200 transition-all resize-none"></textarea>
+          <div id="heart-anchor" class="absolute bottom-4 right-4 pointer-events-none"></div>
+        </div>
+        <button onclick="handleBlessing()" class="btn-festive w-full py-4">Send the Love ❤️</button>
+        <p id="bless-feedback" class="mt-4 text-[10px] font-marcellus text-orange-400 uppercase tracking-widest opacity-0 transition-all">Your blessing is on its way ❤️</p>
+      </div>
+    </section>
+
+  </div><!-- /main-container -->
+
+  <script>
+    // ── INITIALIZATION ───────────────────────────────
+    function enterExperience() {
+      document.getElementById('intro-overlay').classList.add('hidden');
+      initPetals();
+      initReveal();
+    }
+
+    function initReveal() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => { if(entry.isIntersecting) entry.target.classList.add('active'); });
+      }, { threshold: 0.1 });
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    }
+
+    // ── PETALS ───────────────────────────────────────
+    function initPetals() {
+      const canvas = document.getElementById('canvas-petals');
+      const ctx = canvas.getContext('2d');
+      let w, h; const petals=[];
+      function resize(){w=canvas.width=window.innerWidth;h=canvas.height=window.innerHeight;}
+      class Petal {
+        constructor(){this.reset();}
+        reset(){this.x=Math.random()*w;this.y=-20;this.s=Math.random()*2+1;this.r=Math.random()*360;this.v=Math.random()*1.5+0.5;this.vx=Math.random()*1.5-0.75;}
+        update(){this.y+=this.v;this.x+=this.vx;this.r+=2;if(this.y>h)this.reset();}
+        draw(){ctx.save();ctx.translate(this.x,this.y);ctx.rotate(this.r*Math.PI/180);ctx.fillStyle='rgba(233,30,99,0.18)';ctx.beginPath();ctx.ellipse(0,0,this.s*3,this.s*5,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+      }
+      resize();
+      for(let i=0;i<40;i++) petals.push(new Petal());
+      function anim(){ctx.clearRect(0,0,w,h);petals.forEach(p=>{p.update();p.draw();});requestAnimationFrame(anim);}
+      anim();
+      window.addEventListener('resize',resize);
+    }
+
+    // ── MICRO INTERACTION: RIPPLE ─────────────────────
+    function rippleEffect(e) {
+      const target = e.currentTarget;
+      const ripple = document.createElement('div');
+      ripple.className = 'ripple';
+      const rect = target.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      ripple.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px;position:absolute;`;
+      target.style.position = 'relative';
+      target.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 600);
+    }
+
+    // ── MICRO INTERACTION: EMOJI BURST ───────────────
+    function burstEmoji(e, emoji) {
+      for(let i=0; i<4; i++) {
+        setTimeout(() => {
+          const el = document.createElement('div');
+          el.className = 'emoji-burst';
+          el.textContent = emoji;
+          el.style.left = (e.clientX + (Math.random()-0.5)*60) + 'px';
+          el.style.top  = (e.clientY + (Math.random()-0.5)*30) + 'px';
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 800);
+        }, i * 80);
+      }
+    }
+
+    // ── CALENDAR ─────────────────────────────────────
+    function addToCalendar() {
+      const e={title:"Aisha & Rahul Wedding",start:"20241124T180000",end:"20241124T235900",location:"Umaid Bhawan Palace, Jodhpur, Rajasthan",details:"Join us to celebrate love and togetherness ❤️"};
+      window.open(`https://www.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(e.title)}&dates=${e.start}/${e.end}&details=${encodeURIComponent(e.details)}&location=${encodeURIComponent(e.location)}&sf=true&output=xml`,'_blank');
+    }
+
+    // ── CONFETTI ─────────────────────────────────────
+    function triggerConfetti() {
+      for(let i=0;i<50;i++){
+        const p=document.createElement('div');p.className='confetti-piece';
+        const colors=['#FFD700','#E91E63','#FF8F00','#2E7D32','#FFF9C4'];
+        p.style.backgroundColor=colors[Math.floor(Math.random()*colors.length)];
+        p.style.width=Math.random()*8+4+'px';p.style.height=Math.random()*8+4+'px';
+        p.style.borderRadius=Math.random()>0.5?'50%':'2px';
+        p.style.left=Math.random()*100+'vw';p.style.top='-10px';
+        document.body.appendChild(p);
+        const destX=(Math.random()-0.5)*300,destY=window.innerHeight+20;
+        p.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:`translate(${destX}px,${destY}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:1800+Math.random()*1000,easing:'cubic-bezier(0,.9,.57,1)'}).onfinish=()=>p.remove();
+      }
+    }
+
+    // ── RSVP ─────────────────────────────────────────
+    function handleRSVP(type) {
+      triggerConfetti();
+      const msgs={yes:"YESSS!! Can't wait to celebrate with you 🎉🔥",maybe:"Okay okay, no pressure... but also YES COME 😂",no:"Nooo we'll miss you SO much 😭❤️"};
+      document.getElementById('rsvp-response').innerHTML=`<p class="font-bold pink-gold-gradient">${msgs[type]}</p>`;
+    }
+
+    // ── BLESSING ─────────────────────────────────────
+    function handleBlessing() {
+      const input=document.getElementById('blessing-input');
+      const feedback=document.getElementById('bless-feedback');
+      const anchor=document.getElementById('heart-anchor');
+      if(!input.value.trim()) return;
+      for(let i=0;i<10;i++){setTimeout(()=>{const h=document.createElement('div');h.className='heart';h.innerHTML=['❤️','💛','🌸','✨'][Math.floor(Math.random()*4)];h.style.left=(Math.random()*60-30)+'px';anchor.appendChild(h);setTimeout(()=>h.remove(),2000);},i*80);}
+      triggerConfetti();
+      feedback.style.opacity="1";
+      setTimeout(()=>{window.open(`https://wa.me/919999999999?text=${encodeURIComponent("Blessings: "+input.value)}`,'_blank');},1500);
+    }
+
+    // ── QUIZ (with faster feedback + progress bar) ───
+    const quizData=[
+      {q:"Where did we first meet?",a:["College 📚","Cafe ☕","Online 💻"],c:0},
+      {q:"Who said 'I love you' first?",a:["Aisha 💕","Rahul 😎"],c:1},
+      {q:"Our favorite date spot?",a:["Beach 🌊","Rooftop 🌃","Mall 🛍️"],c:1},
+      {q:"Who is more dramatic?",a:["Aisha 🎭","Rahul 😂"],c:0},
+      {q:"What describes us best?",a:["Opposites attract ⚡","Same same 😄"],c:0}
+    ];
+    let currentQ=0, score=0;
+
+    function updateProgress() {
+      const pct = (currentQ / quizData.length) * 100;
+      document.getElementById('quiz-progress').style.width = pct + '%';
+      document.getElementById('q-counter').textContent = `${Math.min(currentQ+1,5)} / 5`;
+      const sl = document.getElementById('score-live');
+      sl.textContent = score;
+      sl.classList.add('score-bounce');
+      setTimeout(() => sl.classList.remove('score-bounce'), 400);
+    }
+
+    function renderQuiz() {
+      updateProgress();
+      const container = document.getElementById('quiz-content');
+      if(currentQ >= quizData.length) {
+        document.getElementById('quiz-progress').style.width = '100%';
+        document.getElementById('q-counter').textContent = '5 / 5';
+        const msgs = ['Keep practicing! 😅','Good effort! 👏','Not bad at all! 😎','Almost perfect! 🌟','GENIUS! 🏆'];
+        const msgIdx = Math.min(score, 4);
+        container.innerHTML=`<div class="text-center py-4"><p class="text-5xl mb-4">${['😅','👏','😎','🌟','🏆'][msgIdx]}</p><p class="font-playfair text-2xl italic mb-2 pink-gold-gradient">You scored ${score}/5!</p><p class="text-sm text-gray-400 font-marcellus">${msgs[msgIdx]}</p><button onclick="resetQuiz()" class="btn-festive mt-6 px-8">Play Again 🔄</button></div>`;
+        triggerConfetti();
+        return;
+      }
+      const d = quizData[currentQ];
+      container.innerHTML=`<div><p class="font-marcellus text-xs text-orange-400 uppercase tracking-widest mb-4">${d.q}</p><div class="flex flex-col gap-2">${d.a.map((opt,i)=>`<button class="quiz-answer-btn" onclick="checkAnswer(${i},this)">${opt}</button>`).join('')}</div></div>`;
+    }
+
+    function checkAnswer(i, btn) {
+      // Disable all buttons instantly for quick feedback
+      document.querySelectorAll('.quiz-answer-btn').forEach((b,idx)=>{
+        b.disabled=true;
+        if(idx===quizData[currentQ].c) b.classList.add('correct');
+        else if(b===btn && i!==quizData[currentQ].c) b.classList.add('wrong');
+      });
+      const flash = document.getElementById('answer-flash');
+      if(i===quizData[currentQ].c){
+        score++;
+        flash.textContent = ['Nailed it! 🎯','Correct! ✅','Spot on! ⚡','You know us! 💛','Legend! 🏆'][Math.floor(Math.random()*5)];
+        flash.className='mt-4 h-8 font-marcellus text-sm text-green-600 opacity-100';
+        triggerConfetti();
+      } else {
+        flash.textContent = ['Oops! 😅','Not quite! 😬','Close but no! 👀','Try harder! 😂'][Math.floor(Math.random()*4)];
+        flash.className='mt-4 h-8 font-marcellus text-sm text-pink-500 opacity-100';
+      }
+      setTimeout(()=>{
+        flash.className='mt-4 h-8 font-marcellus text-sm opacity-0';
+        currentQ++;
+        renderQuiz();
+      }, 800);
+    }
+
+    function resetQuiz(){
+      currentQ=0; score=0;
+      document.getElementById('quiz-progress').style.width='0%';
+      renderQuiz();
+    }
+
+    // ── VIBE (Playful version) ───────────────────────
+    function selectVibe(type, el) {
+      document.querySelectorAll('.vibe-card-t3').forEach(c=>{
+        c.classList.remove('selected');
+        c.querySelector('.vibe-check span')?.classList.add('hidden');
+      });
+      el.classList.add('selected');
+      const check = el.querySelector('.vibe-check span');
+      if(check) check.classList.remove('hidden');
+
+      const toast = document.getElementById('vibe-toast');
+      const toastEmojis = {haldi:'🌼',dance:'💃',emotional:'💍'};
+      const toastMsgs = {haldi:'Ready to get painted in haldi? You\'re our person! 😄',dance:'DJ ke liye ready? Main stage pe milte hain! 🔥',emotional:'Tissues ready? We promise to make you cry happy tears! 🥹'};
+      document.getElementById('vibe-toast-emoji').textContent = toastEmojis[type];
+      document.getElementById('vibe-toast-text').textContent = toastMsgs[type];
+      toast.style.opacity='1';
+      toast.style.transform='translateY(0)';
+      triggerConfetti();
+    }
+
+    // ── EASTER EGG ───────────────────────────────────
+    function showEgg(){document.getElementById('egg-overlay').classList.remove('hidden');triggerConfetti();}
+    function closeEgg(){document.getElementById('egg-overlay').classList.add('hidden');}
+
+    renderQuiz();
+  </script>
+</body>
+</html>
